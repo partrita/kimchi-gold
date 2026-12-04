@@ -1,5 +1,7 @@
 # 김치골드 (Kimchi Gold) 📊
 
+[English](./README.en.md) | [한국어](./README.md)
+
 ![최근 12개월 김치프리미엄 차트](https://raw.githubusercontent.com/partrita/kimchi-gold/data-store/data/kimchi_gold_price_recent_12months.png)
 
 한국 금 시장의 김치 프리미엄을 모니터링하고 분석하는 Python 패키지입니다. 실시간 가격 수집, 데이터 분석, 백테스팅, 시각화 기능을 제공합니다.
