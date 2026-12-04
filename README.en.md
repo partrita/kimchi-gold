@@ -2,6 +2,12 @@
 
 [한국어](./README.md) | [English](./README.en.md)
 
+[![CI](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml)
+[![Daily update](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/github/license/partrita/kimchi-gold.svg)](https://github.com/partrita/kimchi-gold/blob/main/LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-visit-2ea44f)](https://partrita.github.io/kimchi-gold/)
+
 ![Kimchi premium over the last 12 months](https://raw.githubusercontent.com/partrita/kimchi-gold/data-store/data/kimchi_gold_price_recent_12months.png)
 
 A Python package that monitors and analyses the Korean gold premium — the "kimchi premium" — between the domestic KRX gold price and the international gold price converted at the USD/KRW rate. It collects the data, detects outliers, charts the trend, and backtests premium-based strategies.

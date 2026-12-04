@@ -2,6 +2,12 @@
 
 [English](./README.en.md) | [한국어](./README.md)
 
+[![CI](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml)
+[![Daily update](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/github/license/partrita/kimchi-gold.svg)](https://github.com/partrita/kimchi-gold/blob/main/LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-visit-2ea44f)](https://partrita.github.io/kimchi-gold/)
+
 ![최근 12개월 김치프리미엄 차트](https://raw.githubusercontent.com/partrita/kimchi-gold/data-store/data/kimchi_gold_price_recent_12months.png)
 
 한국 금 시장의 김치 프리미엄을 모니터링하고 분석하는 Python 패키지입니다. 실시간 가격 수집, 데이터 분석, 백테스팅, 시각화 기능을 제공합니다.
@@ -233,7 +239,6 @@ git checkout origin/data-store -- data
 - 최적 매수/매도 임계값 탐색
 - 그리드 서치 방식
 - 수익률 최적화
-
 
 
 참고 자료:
