@@ -2,7 +2,10 @@
 title: "김치 금 프리미엄 대시보드 💰📈"
 format:
   html:
-    code-fold: true
+    code-fold: false
+execute:
+  echo: false
+  warning: false
 jupyter: python3
 ---
 
@@ -24,6 +27,7 @@ from IPython.display import Markdown, HTML
 data_path = Path("../data/kimchi_gold_price_log.csv")
 df = pd.read_csv(data_path)
 df['날짜'] = pd.to_datetime(df['날짜'])
+df = df.sort_values('날짜').reset_index(drop=True)
 
 # 국제 금 시세를 KRW/g으로 계산
 # 1 Troy Ounce = 31.1034768 grams
@@ -38,6 +42,69 @@ intl = latest['International_KRW_g']
 rate = latest['환율(원/달러)']
 
 premium_color = "#e44d26" if premium >= 0 else "#264de4"  # Red-ish for positive, Blue-ish for negative
+
+
+# ── 최근 1년 통계: 백분위와 IQR 정상 범위 ─────────────────────────────
+def _premium_window(frame: pd.DataFrame, days: int = 365) -> pd.Series:
+    """Return the kimchi premium series for the last `days` days."""
+    cutoff = frame['날짜'].max() - pd.Timedelta(days=days)
+    return frame.loc[frame['날짜'] >= cutoff, '김치프리미엄(%)']
+
+
+def _percentile(series: pd.Series, value: float) -> float:
+    """Share of observations at or below `value`, in percent."""
+    return float((series <= value).mean() * 100)
+
+
+premium_1y = _premium_window(df, 365)
+premium_all = df['김치프리미엄(%)']
+
+percentile_1y = _percentile(premium_1y, premium)
+percentile_all = _percentile(premium_all, premium)
+
+if len(premium_1y) >= 4:
+    q1 = float(premium_1y.quantile(0.25))
+    q3 = float(premium_1y.quantile(0.75))
+    iqr = q3 - q1
+    iqr_low = q1 - 1.5 * iqr
+    iqr_high = q3 + 1.5 * iqr
+else:
+    q1 = q3 = iqr = float('nan')
+    iqr_low = iqr_high = float('nan')
+
+if pd.isna(iqr_low):
+    iqr_status = "데이터 부족"
+    iqr_callout = "note"
+    iqr_range_text = "IQR 계산에 데이터가 부족합니다."
+elif premium > iqr_high:
+    iqr_status = "⚠️ IQR 상단 초과"
+    iqr_callout = "important"
+    iqr_range_text = f"정상 범위 {iqr_low:+.2f}% ~ {iqr_high:+.2f}%"
+elif premium < iqr_low:
+    iqr_status = "⚠️ IQR 하단 이탈"
+    iqr_callout = "caution"
+    iqr_range_text = f"정상 범위 {iqr_low:+.2f}% ~ {iqr_high:+.2f}%"
+else:
+    iqr_status = "✅ IQR 정상 범위"
+    iqr_callout = "tip"
+    iqr_range_text = f"정상 범위 {iqr_low:+.2f}% ~ {iqr_high:+.2f}%"
+
+# 모든 Plotly 차트가 공유하는 기간 선택 버튼
+RANGE_SELECTOR = dict(
+    buttons=[
+        dict(count=1, label="1M", step="month", stepmode="backward"),
+        dict(count=3, label="3M", step="month", stepmode="backward"),
+        dict(count=6, label="6M", step="month", stepmode="backward"),
+        dict(count=1, label="1Y", step="year", stepmode="backward"),
+        dict(step="all", label="ALL"),
+    ],
+    bgcolor="rgba(255,255,255,0.85)",
+    activecolor="#dbe9f6",
+    x=0.0,
+    y=1.18,
+    xanchor="left",
+    yanchor="top",
+)
 ```
 
 ::: {.callout-note}
@@ -83,6 +150,18 @@ summary_markdown = f"""
 **{rate:,.1f}원/$**
 :::
 
+::: {{.callout-note icon=false}}
+## 최근 1년 백분위 📍
+**{percentile_1y:.1f} 백분위** (상위 {100 - percentile_1y:.1f}%)
+<small>전체 기간 {percentile_all:.1f} 백분위</small>
+:::
+
+::: {{.callout-{iqr_callout} icon=false}}
+## IQR 상태 (최근 1년) 🧭
+**{iqr_status}**
+<small>{iqr_range_text}</small>
+:::
+
 :::
 """
 print(summary_markdown)
@@ -100,13 +179,26 @@ table_df = df.tail(30).iloc[::-1][['날짜', '김치프리미엄(%)', '국내금
 table_df['날짜'] = table_df['날짜'].dt.strftime('%Y-%m-%d')
 table_df.columns = ['날짜', '프리미엄 (%)', '국내 금 (원/g)', '국제 금 (원/g)']
 
-# 테이블 표시
-table_df
+# 판다스 인덱스를 숨기고 숫자 서식을 맞춰 HTML로 표시
+table_html = table_df.to_html(
+    index=False,
+    border=0,
+    justify="right",
+    classes="table table-striped table-sm",
+    formatters={
+        "프리미엄 (%)": lambda value: f"{value:+.2f}%",
+        "국내 금 (원/g)": lambda value: f"{value:,.0f}원/g",
+        "국제 금 (원/g)": lambda value: f"{value:,.0f}원/g",
+    },
+)
+HTML(table_html)
 ```
 
 ## 2. 김치 프리미엄 (%) 📊
 
 국내 금 가격과 국제 금 가격의 백분율 차이입니다.
+초록색 띠는 최근 1년 데이터의 IQR 정상 범위(Q1−1.5·IQR ~ Q3+1.5·IQR)이고,
+회색 점선은 0% 기준선입니다.
 
 ```{python}
 #| label: plot-premium
@@ -120,12 +212,53 @@ fig1.add_trace(go.Scatter(
     line=dict(color='red')
 ))
 
+# IQR 정상 범위 밴드와 0% 기준선
+if not pd.isna(iqr_low):
+    fig1.add_hrect(
+        y0=iqr_low,
+        y1=iqr_high,
+        fillcolor="green",
+        opacity=0.08,
+        line_width=0,
+        layer="below",
+        name="IQR 정상 범위",
+    )
+    fig1.add_hline(
+        y=iqr_low,
+        line_dash="dot",
+        line_color="green",
+        line_width=1,
+        annotation_text=f"IQR 하단 {iqr_low:+.2f}%",
+        annotation_position="bottom right",
+        annotation_font_size=11,
+    )
+    fig1.add_hline(
+        y=iqr_high,
+        line_dash="dot",
+        line_color="green",
+        line_width=1,
+        annotation_text=f"IQR 상단 {iqr_high:+.2f}%",
+        annotation_position="top right",
+        annotation_font_size=11,
+    )
+fig1.add_hline(
+    y=0,
+    line_dash="dash",
+    line_color="gray",
+    line_width=1,
+    annotation_text="0%",
+    annotation_position="top left",
+    annotation_font_size=11,
+)
+
 fig1.update_layout(
     title='김치 프리미엄 (%) 추이',
     xaxis_title='날짜',
     yaxis_title='프리미엄 (%)',
-    hovermode='x unified'
+    hovermode='x unified',
+    margin=dict(t=80),
 )
+fig1.update_xaxes(rangeselector=RANGE_SELECTOR)
 fig1.show()
 ```
 
@@ -154,8 +287,10 @@ fig2.update_layout(
     title='국내 vs 국제 금 시세',
     xaxis_title='날짜',
     yaxis_title='가격 (원/g)',
-    hovermode='x unified'
+    hovermode='x unified',
+    margin=dict(t=80),
 )
+fig2.update_xaxes(rangeselector=RANGE_SELECTOR)
 fig2.show()
 ```
 
@@ -179,8 +314,10 @@ fig3.update_layout(
     title='원/달러 환율',
     xaxis_title='날짜',
     yaxis_title='원/달러',
-    hovermode='x unified'
+    hovermode='x unified',
+    margin=dict(t=80),
 )
+fig3.update_xaxes(rangeselector=RANGE_SELECTOR)
 fig3.show()
 ```
 
