@@ -184,5 +184,193 @@ fig3.update_layout(
 fig3.show()
 ```
 
+## 5. 최근 이상치 구간 🚨
+
+`kimchi_gold.outlier_analyzer`와 같은 IQR 규칙(최근 1년, 1.5·IQR)으로 정상 범위를 계산합니다.
+빨간 X 표시는 정상 범위를 벗어난 날입니다.
+
+```{python}
+#| label: outlier-highlight
+#| echo: false
+
+import sys
+
+# The package is installed by `uv sync`. When the page runs from a plain
+# checkout, add `src` to the import path as a fallback.
+try:
+    import kimchi_gold  # noqa: F401
+except ModuleNotFoundError:
+    for candidate in (Path.cwd().parent / "src", Path.cwd() / "src"):
+        if (candidate / "kimchi_gold").is_dir():
+            sys.path.insert(0, str(candidate.resolve()))
+            break
+
+from IPython.display import display
+
+from kimchi_gold.dashboard_data import (
+    flag_outliers,
+    load_premium_data,
+    recent_outlier_rows,
+    recent_window,
+)
+
+report_df = load_premium_data(data_path)
+flagged_df, bounds = flag_outliers(report_df)
+
+if bounds["lower"] is None:
+    print("IQR 계산에 필요한 데이터가 부족합니다.")
+else:
+    recent_flagged = recent_window(flagged_df, days=180)
+    outlier_days = recent_flagged.loc[recent_flagged["is_outlier"]]
+
+    fig4 = go.Figure()
+    fig4.add_hrect(
+        y0=bounds["lower"],
+        y1=bounds["upper"],
+        fillcolor="green",
+        opacity=0.08,
+        line_width=0,
+        layer="below",
+        name="IQR 정상 범위",
+    )
+    fig4.add_trace(go.Scatter(
+        x=recent_flagged["날짜"],
+        y=recent_flagged["김치프리미엄(%)"],
+        mode="lines",
+        name="김치 프리미엄 (%)",
+        line=dict(color="#555"),
+    ))
+    fig4.add_trace(go.Scatter(
+        x=outlier_days["날짜"],
+        y=outlier_days["김치프리미엄(%)"],
+        mode="markers",
+        name="이상치",
+        marker=dict(color="red", size=10, symbol="x"),
+    ))
+    fig4.add_hline(y=0, line_dash="dash", line_color="gray", line_width=1)
+    fig4.update_layout(
+        title="최근 180일 김치 프리미엄과 이상치",
+        xaxis_title="날짜",
+        yaxis_title="프리미엄 (%)",
+        hovermode="x unified",
+        margin=dict(t=60),
+    )
+    fig4.show()
+
+    print(
+        f"최근 1년 정상 범위: {bounds['lower']:+.2f}% ~ {bounds['upper']:+.2f}% "
+        f"(1년 중 {len(outlier_days)}일이 최근 180일 안에서 범위를 벗어났습니다)"
+    )
+
+    outlier_table = recent_outlier_rows(flagged_df, limit=8)
+    if outlier_table.empty:
+        print("최근 1년 안에 IQR 범위를 벗어난 날이 없습니다.")
+    else:
+        outlier_table = outlier_table[["날짜", "김치프리미엄(%)", "bound", "bound_value"]].copy()
+        outlier_table["날짜"] = outlier_table["날짜"].dt.strftime("%Y-%m-%d")
+        outlier_table.columns = ["날짜", "프리미엄 (%)", "이탈 방향", "기준선 (%)"]
+        display(HTML(outlier_table.to_html(
+            index=False,
+            border=0,
+            justify="right",
+            classes="table table-striped table-sm",
+            formatters={
+                "프리미엄 (%)": lambda value: f"{value:+.2f}%",
+                "기준선 (%)": lambda value: f"{value:+.2f}%",
+            },
+        )))
+```
+
+## 6. 임계값 전략 vs 단순 보유 📈
+
+`kimchi_gold.backtest`로 대표 임계값 전략(매수 −3%, 매도 +3%)을 돌리고,
+같은 기간에 금을 사서 계속 보유한 경우와 비교합니다. 두 경우 모두 매수 수수료 0.16%와
+슬리피지 0.05%를 반영합니다. 아래 표는 `kimchi_gold.optimal_threshold`가 찾은 상위 3개
+임계값입니다.
+
+```{python}
+#| label: backtest-vs-hold
+#| echo: false
+#| output: asis
+
+from kimchi_gold.dashboard_data import (
+    compare_strategy_to_hold,
+    find_best_thresholds,
+    to_backtest_frame,
+)
+
+price_data = to_backtest_frame(report_df)
+comparison = compare_strategy_to_hold(price_data)
+
+if comparison is None:
+    print("백테스트에 사용할 데이터가 부족합니다.")
+else:
+    gap = comparison["strategy_final"] - comparison["hold_final"]
+    strategy_callout = "tip" if gap >= 0 else "caution"
+    gap_callout = "tip" if gap >= 0 else "important"
+
+    print(f"""
+::: {{layout-ncol=2}}
+
+::: {{.callout-note icon=false}}
+## 비교 조건 ⚙️
+**초기 투자 {comparison['initial_investment']:,.0f}원**
+
+매수 {comparison['buy_threshold']:+.1f}% · 매도 {comparison['sell_threshold']:+.1f}%
+
+<small>{comparison['start_date']:%Y-%m-%d} ~ {comparison['end_date']:%Y-%m-%d} · {comparison['days']}일</small>
+:::
+
+::: {{.callout-{strategy_callout} icon=false}}
+## 임계값 전략 📊
+**{comparison['strategy_return_pct']:+.2f}%**
+
+최종 {comparison['strategy_final']:,.0f}원 · 거래 {comparison['trades']}회
+:::
+
+::: {{.callout-note icon=false}}
+## 단순 보유 🪙
+**{comparison['hold_return_pct']:+.2f}%**
+
+최종 {comparison['hold_final']:,.0f}원
+:::
+
+::: {{.callout-{gap_callout} icon=false}}
+## 차이 ➖
+**{gap:+,.0f}원** ({comparison['difference_pct']:+.2f}%p)
+
+<small>전략 − 단순 보유</small>
+:::
+
+:::
+""")
+
+
+```
+
+```{python}
+#| label: optimal-thresholds
+#| echo: false
+
+best_thresholds = find_best_thresholds(price_data).head(3)
+
+if best_thresholds.empty:
+    print("임계값 탐색 결과가 없습니다.")
+else:
+    best_table = best_thresholds[["threshold", "return_rate", "total_return", "total_trades"]].copy()
+    best_table.columns = ["임계값 (±%)", "수익률 (%)", "총수익 (원)", "거래 횟수"]
+    display(HTML(best_table.to_html(
+        index=False,
+        border=0,
+        justify="right",
+        classes="table table-striped table-sm",
+        formatters={
+            "임계값 (±%)": lambda value: f"±{value:.1f}%",
+            "수익률 (%)": lambda value: f"{value:+.2f}%",
+            "총수익 (원)": lambda value: f"{value:+,.0f}원",
+        },
+    )))
+```
+
 <br>
-<small>데이터 출처: `data/kimchi_gold_price_log.csv`</small>
+<small>데이터 출처: `data/kimchi_gold_price_log.csv`. 분석은 `kimchi_gold.outlier_analyzer`, `kimchi_gold.backtest`, `kimchi_gold.optimal_threshold` 모듈을 사용합니다.</small>
