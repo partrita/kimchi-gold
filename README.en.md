@@ -81,6 +81,19 @@ perform_kimchi_premium_outlier_analysis()
 create_comprehensive_gold_price_charts()
 ```
 
+## Unified CLI
+
+`kimchi-gold` runs every tool from one command. The old commands still work.
+
+```bash
+uv run kimchi-gold check                      # current price and premium
+uv run kimchi-gold collect                    # collect today's row (--force: ignore duplicates)
+uv run kimchi-gold backtest --investment 1000000 --start-date 2025-01-01
+uv run kimchi-gold optimal --min-threshold 0.5 --max-threshold 5.0 --step 0.5
+uv run kimchi-gold outlier --days 365 --json  # outlier result as JSON
+uv run kimchi-gold --help
+```
+
 ## Backtesting
 
 ```bash
@@ -114,7 +127,8 @@ kimchi-gold/
 │   ├── outlier_analyzer.py  # IQR-based outlier analysis
 │   ├── chart_generator.py   # charts
 │   ├── backtest.py          # backtesting engine
-│   └── optimal_threshold.py # threshold search
+│   ├── optimal_threshold.py # threshold search
+│   └── cli.py               # unified command line tool (kimchi-gold)
 ├── tests/
 ├── data/                    # not tracked in main (see below)
 └── website/                 # published report
