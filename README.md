@@ -141,6 +141,18 @@ print("차트가 data/ 폴더에 저장되었습니다.")
 
 ### 명령줄 도구
 
+#### 통합 CLI
+모든 작업을 `kimchi-gold` 하나로 실행합니다. 기존 명령(`check`, `backtest`, `optimal_threshold`)도 그대로 동작합니다.
+
+```bash
+uv run kimchi-gold check                      # 현재 가격과 김치 프리미엄
+uv run kimchi-gold collect                    # 오늘 데이터 수집 (--force: 중복이어도 수집)
+uv run kimchi-gold backtest --investment 1000000 --start-date 2025-01-01
+uv run kimchi-gold optimal --min-threshold 0.5 --max-threshold 5.0 --step 0.5
+uv run kimchi-gold outlier --days 365 --json  # 이상치 결과를 JSON으로 출력
+uv run kimchi-gold --help
+```
+
 #### 현재 가격 확인
 ```bash
 uv run check
@@ -177,10 +189,12 @@ kimchi-gold/
 │   ├── outlier_analyzer.py   # 이상치 분석
 │   ├── chart_generator.py    # 차트 생성
 │   ├── backtest.py          # 백테스팅 엔진
-│   └── optimal_threshold.py  # 최적 임계값 탐색
+│   ├── optimal_threshold.py  # 최적 임계값 탐색
+│   └── cli.py               # 통합 명령줄 도구 (kimchi-gold)
 ├── tests/                    # 테스트 파일
 │   ├── test_collect_data.py
-│   └── test_now_price.py
+│   ├── test_now_price.py
+│   └── test_cli.py
 ├── data/                     # 데이터 저장소 (git 미추적, 아래 '데이터 관리' 참고)
 │   ├── kimchi_gold_price_log.csv
 │   └── *.png                # 생성된 차트들

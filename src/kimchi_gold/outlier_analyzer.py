@@ -126,13 +126,25 @@ def determine_if_latest_value_is_outlier(
 
     if recent_period_data.empty:
         logger.warning(f"최근 {analysis_period_days}일 내 데이터가 없습니다")
-        return False
+        return {
+            "is_outlier": False,
+            "latest_value": None,
+            "lower_bound": None,
+            "upper_bound": None,
+            "column_name": target_column_name,
+        }
 
     if len(recent_period_data) < 4:  # 사분위수 계산에 최소 4개 데이터 필요
         logger.warning(
             f"사분위수 계산에 충분한 데이터가 없습니다 (현재: {len(recent_period_data)}개)"
         )
-        return False
+        return {
+            "is_outlier": False,
+            "latest_value": None,
+            "lower_bound": None,
+            "upper_bound": None,
+            "column_name": target_column_name,
+        }
 
     # 이상치 경계값 계산
     target_column_data = recent_period_data[target_column_name]
