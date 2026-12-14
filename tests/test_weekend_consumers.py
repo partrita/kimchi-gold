@@ -74,7 +74,9 @@ def test_outlier_all_weekend_keeps_empty_contract():
         }
     )
 
-    assert determine_if_latest_value_is_outlier(dataframe, "김치프리미엄(%)") is False
+    result = determine_if_latest_value_is_outlier(dataframe, "김치프리미엄(%)")
+    assert not result["is_outlier"]
+    assert result["latest_value"] is None
 
 
 def test_chart_loader_removes_weekend_index_dates(tmp_path):
