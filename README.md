@@ -1,5 +1,13 @@
 # 김치골드 (Kimchi Gold) 📊
 
+[English](./README.en.md) | [한국어](./README.md)
+
+[![CI](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/pytest.yml)
+[![Daily update](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml/badge.svg)](https://github.com/partrita/kimchi-gold/actions/workflows/daily.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/github/license/partrita/kimchi-gold.svg)](https://github.com/partrita/kimchi-gold/blob/main/LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-visit-2ea44f)](https://partrita.github.io/kimchi-gold/)
+
 ![최근 12개월 김치프리미엄 차트](https://raw.githubusercontent.com/partrita/kimchi-gold/data-store/data/kimchi_gold_price_recent_12months.png)
 
 한국 금 시장의 김치 프리미엄을 모니터링하고 분석하는 Python 패키지입니다. 실시간 가격 수집, 데이터 분석, 백테스팅, 시각화 기능을 제공합니다.
@@ -133,6 +141,18 @@ print("차트가 data/ 폴더에 저장되었습니다.")
 
 ### 명령줄 도구
 
+#### 통합 CLI
+모든 작업을 `kimchi-gold` 하나로 실행합니다. 기존 명령(`check`, `backtest`, `optimal_threshold`)도 그대로 동작합니다.
+
+```bash
+uv run kimchi-gold check                      # 현재 가격과 김치 프리미엄
+uv run kimchi-gold collect                    # 오늘 데이터 수집 (--force: 중복이어도 수집)
+uv run kimchi-gold backtest --investment 1000000 --start-date 2025-01-01
+uv run kimchi-gold optimal --min-threshold 0.5 --max-threshold 5.0 --step 0.5
+uv run kimchi-gold outlier --days 365 --json  # 이상치 결과를 JSON으로 출력
+uv run kimchi-gold --help
+```
+
 #### 현재 가격 확인
 ```bash
 uv run check
@@ -169,10 +189,12 @@ kimchi-gold/
 │   ├── outlier_analyzer.py   # 이상치 분석
 │   ├── chart_generator.py    # 차트 생성
 │   ├── backtest.py          # 백테스팅 엔진
-│   └── optimal_threshold.py  # 최적 임계값 탐색
+│   ├── optimal_threshold.py  # 최적 임계값 탐색
+│   └── cli.py               # 통합 명령줄 도구 (kimchi-gold)
 ├── tests/                    # 테스트 파일
 │   ├── test_collect_data.py
-│   └── test_now_price.py
+│   ├── test_now_price.py
+│   └── test_cli.py
 ├── data/                     # 데이터 저장소 (git 미추적, 아래 '데이터 관리' 참고)
 │   ├── kimchi_gold_price_log.csv
 │   └── *.png                # 생성된 차트들
@@ -231,7 +253,6 @@ git checkout origin/data-store -- data
 - 최적 매수/매도 임계값 탐색
 - 그리드 서치 방식
 - 수익률 최적화
-
 
 
 참고 자료:

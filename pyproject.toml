@@ -14,6 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
+kimchi-gold = "kimchi_gold.cli:main"
 check = "kimchi_gold.price_fetcher:main"
 backtest = "kimchi_gold.backtest:main"
 optimal_threshold = "kimchi_gold.optimal_threshold:main"
