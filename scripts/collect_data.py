@@ -67,6 +67,7 @@ if __name__ == "__main__":
         # Load dependencies in order
         load_module_from_file('kimchi_gold.data_models', src_path / "data_models.py")
         load_module_from_file('kimchi_gold.price_fetcher', src_path / "price_fetcher.py")
+        load_module_from_file('kimchi_gold.weekend_filter', src_path / "weekend_filter.py")
         data_collector = load_module_from_file('kimchi_gold.data_collector', src_path / "data_collector.py")
         
         logger.info("금 가격 데이터 수집 시작")

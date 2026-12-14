@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .weekend_filter import remove_weekend_rows_from_dataframe
+
 # 로깅 설정
 logger = logging.getLogger(__name__)
 
@@ -35,6 +37,12 @@ def run_backtest(data, initial_investment=1000000, start_date=None, buy_threshol
     rebuy_threshold = 0.16  # 재매수 임계값 0.16%
     buy_price = None
     gold_quantity = 0  # 보유 금 수량 (그램)
+
+    # 주말 행은 국내 시장이 열리지 않은 날의 데이터라 제외합니다.
+    data = remove_weekend_rows_from_dataframe(data, "date")
+    if len(data) == 0:
+        print("No weekday data available for backtest")
+        return None
 
     # Filter by start date if provided
     if start_date:

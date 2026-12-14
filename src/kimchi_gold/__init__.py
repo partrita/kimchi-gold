@@ -28,6 +28,11 @@ from .outlier_analyzer import (
     is_outlier,
     perform_kimchi_premium_outlier_analysis,
 )
+from .weekend_filter import (
+    get_current_kst_date,
+    is_weekend_date,
+    remove_weekend_rows_from_dataframe,
+)
 from .price_fetcher import (
     calc_kimchi_premium,
     fetch_current_gold_market_data,
@@ -76,6 +81,9 @@ __all__ = [
     "get_usd_krw_rate",
     "is_outlier",
     "is_today_logged",
+    "get_current_kst_date",
+    "is_weekend_date",
+    "remove_weekend_rows_from_dataframe",
     # 이상치 분석
     "perform_kimchi_premium_outlier_analysis",
     "save_gold_price_data_to_csv",

@@ -15,6 +15,7 @@ from .configuration import (
 )
 from .data_models import GoldPriceData
 from .price_fetcher import fetch_current_gold_market_data
+from .weekend_filter import get_current_kst_date, is_weekend_date
 
 # 로깅 설정
 logger = logging.getLogger(__name__)
@@ -75,9 +76,9 @@ def check_if_date_already_logged(
         return False
 
     if target_date_to_check is None:
-        target_date_to_check = datetime.now()
-
-    target_date_string = target_date_to_check.strftime("%Y-%m-%d")
+        target_date_string = get_current_kst_date().isoformat()
+    else:
+        target_date_string = target_date_to_check.strftime("%Y-%m-%d")
 
     try:
         with safe_csv_file_path.open("r", encoding="utf-8") as csv_file:
@@ -159,6 +160,14 @@ def collect_and_save_current_gold_market_data(
             output_csv_file_path
         ):
             logger.info("오늘 날짜 데이터가 이미 존재합니다. 수집을 스킵합니다.")
+            return True
+
+        # 주말에는 국내 시장이 열리지 않아 가격 비교가 맞지 않습니다.
+        current_kst_date = get_current_kst_date()
+        if is_weekend_date(current_kst_date):
+            logger.info(
+                f"주말({current_kst_date.isoformat()})에는 수집하지 않습니다. 수집을 스킵합니다."
+            )
             return True
 
         # 금 가격 데이터 수집

@@ -4,6 +4,7 @@ kimchi-gold 프로젝트의 데이터 모델을 정의하는 모듈입니다.
 
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 
 @dataclass
@@ -20,7 +21,7 @@ class GoldPriceData:
 
     def __post_init__(self):
         if self.data_collection_timestamp is None:
-            self.data_collection_timestamp = datetime.now()
+            self.data_collection_timestamp = datetime.now(ZoneInfo("Asia/Seoul"))
 
     def convert_to_csv_row_format(
         self, date_string_format: str = "%Y-%m-%d"

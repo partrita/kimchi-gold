@@ -21,6 +21,7 @@ from .configuration import (
     DATA_STORAGE_DIRECTORY,
     DEFAULT_CHART_DISPLAY_MONTHS,
 )
+from .weekend_filter import remove_weekend_rows_from_dataframe
 
 # 로깅 설정
 logger = logging.getLogger(__name__)
@@ -56,8 +57,11 @@ def load_and_preprocess_gold_price_data(
         raise FileNotFoundError(f"Error: {source_csv_file_path} not found.")
 
     # 날짜 컬럼을 datetime.date 형식으로 변환
-    historical_data_df.loc[:, "날짜"] = pd.to_datetime(historical_data_df["날짜"]).dt.date
+    historical_data_df["날짜"] = pd.to_datetime(historical_data_df["날짜"]).dt.date
     historical_data_df = historical_data_df.set_index("날짜")
+
+    # 주말 행은 국내 시장이 열리지 않은 날의 데이터라 제외합니다.
+    historical_data_df = remove_weekend_rows_from_dataframe(historical_data_df)
 
     current_date = datetime.now().date()
     cutoff_date = current_date - timedelta(days=analysis_period_months * 30)

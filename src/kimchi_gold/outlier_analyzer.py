@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from .configuration import GOLD_PRICE_DATA_CSV_FILE
+from .weekend_filter import remove_weekend_rows_from_dataframe
 
 # 로깅 설정
 logger = logging.getLogger(__name__)
@@ -118,6 +119,11 @@ def determine_if_latest_value_is_outlier(
 
     if date_column_name not in input_dataframe.columns:
         raise ValueError(f"날짜 컬럼 '{date_column_name}'을 찾을 수 없습니다")
+
+    # 주말 행은 국내 시장이 열리지 않은 날의 데이터라 제외합니다.
+    input_dataframe = remove_weekend_rows_from_dataframe(
+        input_dataframe, date_column_name
+    )
 
     # 최근 데이터만 필터링
     recent_period_data = filter_dataframe_by_recent_dates(

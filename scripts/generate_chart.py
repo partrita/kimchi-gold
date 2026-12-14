@@ -42,6 +42,9 @@ if __name__ == "__main__":
         config_mock.CHART_OUTPUT_FILE_NAME = CHART_OUTPUT_FILE_NAME
         sys.modules['kimchi_gold.configuration'] = config_mock
         
+        # Load the weekend filter dependency first
+        load_module_from_file('kimchi_gold.weekend_filter', src_path / "weekend_filter.py")
+
         # Now load the chart generator
         chart_gen = load_module_from_file('kimchi_gold.chart_generator', chart_gen_path)
         

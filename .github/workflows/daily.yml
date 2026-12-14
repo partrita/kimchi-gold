@@ -2,7 +2,7 @@ name: Daily Collect and Deploy
 
 on:
   schedule:
-    - cron: '0 3 * * *' # 12:00 KST
+    - cron: '0 3 * * 1-5' # 12:00 KST, Monday to Friday
   workflow_dispatch:
   push:
     branches: [main]
