@@ -20,8 +20,7 @@
 - [사용법](#사용법)
 - [프로젝트 구조](#프로젝트-구조)
 - [백테스팅](#백테스팅)
-
-- [API 참조](#api-참조)
+- [라이선스](#라이선스)
 
 ## 🎯 개요
 
@@ -75,7 +74,7 @@
 ### 설치
 ```bash
 # 저장소 클론
-git clone <repository-url>
+git clone https://github.com/partrita/kimchi-gold.git
 cd kimchi-gold
 
 # 의존성 설치
@@ -359,3 +358,7 @@ uv run optimal_threshold --start-date 2023-01-01
 총 거래 횟수: 12회
 거래당 평균 수익: 212,417원
 ```
+
+## 📄 라이선스
+
+이 프로젝트는 Apache-2.0 라이선스를 따릅니다. 자세한 내용은 [LICENSE](./LICENSE) 파일을 참조하세요.
